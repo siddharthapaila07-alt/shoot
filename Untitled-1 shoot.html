@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Stickman Duel</title>
+<style>
+body{
+    margin:0;
+    background:#222;
+    overflow:hidden;
+}
+canvas{
+    display:block;
+    margin:auto;
+    background:#fff;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game" width="900" height="500"></canvas>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const left={
+    x:180,
+    hp:100,
+    alive:true
+};
+
+const right={
+    x:720,
+    hp:100,
+    alive:true
+};
+
+let bullets=[];
+
+function stickman(p,facing){
+
+    ctx.lineWidth=3;
+    ctx.strokeStyle="black";
+
+    // head
+    ctx.beginPath();
+    ctx.arc(p.x,220,15,0,Math.PI*2);
+    ctx.stroke();
+
+    // body
+    ctx.beginPath();
+    ctx.moveTo(p.x,235);
+    ctx.lineTo(p.x,290);
+
+    // arms
+    ctx.moveTo(p.x,250);
+    ctx.lineTo(p.x+25*facing,250);
+
+    // gun
+    ctx.lineTo(p.x+45*facing,245);
+
+    // other arm
+    ctx.moveTo(p.x,250);
+    ctx.lineTo(p.x-15*facing,265);
+
+    // legs
+    ctx.moveTo(p.x,290);
+    ctx.lineTo(p.x-15,330);
+
+    ctx.moveTo(p.x,290);
+    ctx.lineTo(p.x+15,330);
+
+    ctx.stroke();
+}
+
+function shoot(shooter,target,dir){
+    bullets.push({
+        x:shooter.x+45*dir,
+        y:245,
+        dx:8*dir,
+        target:target
+    });
+}
+
+setInterval(()=>{
+    if(left.alive && right.alive){
+        shoot(left,right,1);
+    }
+},700);
+
+setInterval(()=>{
+    if(left.alive && right.alive){
+        shoot(right,left,-1);
+    }
+},900);
+
+function update(){
+
+    bullets.forEach((b,i)=>{
+
+        b.x+=b.dx;
+
+        if(Math.abs(b.x-b.target.x)<10){
+            b.target.hp-=20;
+            bullets.splice(i,1);
+
+            if(b.target.hp<=0){
+                b.target.alive=false;
+            }
+        }
+
+    });
+
+}
+
+function draw(){
+
+    ctx.clearRect(0,0,900,500);
+
+    ctx.fillStyle="#77c66e";
+    ctx.fillRect(0,330,900,170);
+
+    if(left.alive) stickman(left,1);
+    if(right.alive) stickman(right,-1);
+
+    ctx.fillStyle="red";
+
+    bullets.forEach(b=>{
+        ctx.beginPath();
+        ctx.arc(b.x,b.y,4,0,Math.PI*2);
+        ctx.fill();
+    });
+
+    ctx.fillStyle="black";
+    ctx.font="20px Arial";
+    ctx.fillText("Left HP: "+Math.max(left.hp,0),40,40);
+    ctx.fillText("Right HP: "+Math.max(right.hp,0),680,40);
+
+    if(!left.alive || !right.alive){
+        ctx.font="40px Arial";
+        ctx.fillStyle="blue";
+
+        if(left.alive){
+            ctx.fillText("LEFT WINS!",320,100);
+        }else{
+            ctx.fillText("RIGHT WINS!",300,100);
+        }
+    }
+
+}
+
+function gameLoop(){
+    update();
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
